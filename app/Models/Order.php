@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Order extends Model
 {
     const STATUS_PENDING    = 'pending';
+    const STATUS_CONFIRMED  = 'confirmed';
     const STATUS_PROCESSING = 'processing';
     const STATUS_SHIPPED    = 'shipped';
     const STATUS_DELIVERED  = 'delivered';
@@ -108,7 +109,7 @@ class Order extends Model
 
     public function isCancellable(): bool
     {
-        return in_array($this->status, [self::STATUS_PENDING, self::STATUS_PROCESSING]);
+        return in_array($this->status, [self::STATUS_PENDING, self::STATUS_CONFIRMED, self::STATUS_PROCESSING]);
     }
 
     public static function generateOrderNumber(): string

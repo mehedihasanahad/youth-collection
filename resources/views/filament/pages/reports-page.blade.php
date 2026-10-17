@@ -161,6 +161,7 @@
                 @php
                     $statusColors = [
                         'pending'    => 'warning',
+                        'confirmed'  => 'info',
                         'processing' => 'info',
                         'shipped'    => 'primary',
                         'delivered'  => 'success',

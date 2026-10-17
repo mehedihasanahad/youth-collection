@@ -243,6 +243,7 @@ return [
     'ship_zip'                     => 'জিপ কোড (ঐচ্ছিক)',
     'fill_from_saved'              => 'এই ঠিকানা থেকে পূরণ করুন',
     'status_pending'               => 'অপেক্ষমাণ',
+    'status_confirmed'             => 'নিশ্চিত করা হয়েছে',
     'status_processing'            => 'প্রক্রিয়াধীন',
     'status_shipped'               => 'পাঠানো হয়েছে',
     'status_delivered'             => 'ডেলিভারি হয়েছে',

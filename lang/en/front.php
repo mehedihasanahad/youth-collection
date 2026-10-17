@@ -246,6 +246,7 @@ return [
     'ship_zip'                     => 'ZIP Code (optional)',
     'fill_from_saved'              => 'Fill from this address',
     'status_pending'               => 'Pending',
+    'status_confirmed'             => 'Confirmed',
     'status_processing'            => 'Processing',
     'status_shipped'               => 'Shipped',
     'status_delivered'             => 'Delivered',

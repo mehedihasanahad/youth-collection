@@ -62,6 +62,7 @@ class OrderResource extends Resource
                 Forms\Components\Select::make('status')
                     ->options([
                         'pending' => 'Pending',
+                        'confirmed' => 'Confirmed',
                         'processing' => 'Processing',
                         'shipped' => 'Shipped',
                         'delivered' => 'Delivered',
@@ -260,7 +261,7 @@ class OrderResource extends Resource
                 Infolists\Components\TextEntry::make('status')->badge()
                     ->color(fn ($state) => match ($state) {
                         'pending' => 'warning',
-                        'processing' => 'info',
+                        'confirmed', 'processing' => 'info',
                         'shipped' => 'primary',
                         'delivered' => 'success',
                         'cancelled', 'returned' => 'danger',
@@ -411,7 +412,7 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('status')->badge()
                     ->color(fn ($state) => match ($state) {
                         'pending' => 'warning',
-                        'processing' => 'info',
+                        'confirmed', 'processing' => 'info',
                         'shipped' => 'primary',
                         'delivered' => 'success',
                         'cancelled', 'returned' => 'danger',
@@ -436,6 +437,7 @@ class OrderResource extends Resource
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
                         'pending' => 'Pending',
+                        'confirmed' => 'Confirmed',
                         'processing' => 'Processing',
                         'shipped' => 'Shipped',
                         'delivered' => 'Delivered',

@@ -13,9 +13,10 @@ class OrdersByStatusChart extends ChartWidget
 
     protected function getData(): array
     {
-        $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled', 'returned'];
+        $statuses = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned'];
         $colors   = [
             'pending'    => 'rgba(245, 158, 11, 0.8)',
+            'confirmed'  => 'rgba(14, 165, 233, 0.8)',
             'processing' => 'rgba(59, 130, 246, 0.8)',
             'shipped'    => 'rgba(99, 102, 241, 0.8)',
             'delivered'  => 'rgba(5, 150, 105, 0.8)',
