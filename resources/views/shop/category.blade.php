@@ -2,18 +2,26 @@
 
 @php
     $isAllProducts = $category === null;
+    $groupName     = $group?->name;
     $catName = $isSearch
         ? __('front.search_results', ['q' => $q])
         : ($isAllProducts
-            ? __('front.all_products')
+            ? ($groupName ?: __('front.all_products'))
             : ($category->getTranslation($locale)?->name ?? $category->getTranslation('en')?->name ?? ''));
-    $catMeta = ($isSearch || $isAllProducts)
+    $catMeta = $isSearch
         ? ''
-        : ($category->getTranslation($locale)?->meta_description ?? $category->getTranslation('en')?->meta_description ?? '');
-    $formAction = request()->url();
-    $resetUrl   = $isSearch
-        ? route('shop.search', ['q' => $q])
-        : ($isAllProducts ? route('shop.category') : route('shop.category', ['category' => $slug]));
+        : ($isAllProducts
+            ? (string) ($group?->description ?? '')
+            : ($category->getTranslation($locale)?->meta_description ?? $category->getTranslation('en')?->meta_description ?? ''));
+    $formAction  = request()->url();
+    $resetParams = array_filter([
+        'q'        => $isSearch ? $q : null,
+        'category' => $isAllProducts ? null : $slug,
+        'group'    => $groupSlug,
+    ]);
+    $resetUrl = $isSearch
+        ? route('shop.search', $resetParams)
+        : route('shop.category', $resetParams);
 @endphp
 
 @section('title', $catName . ' — ' . config('app.name'))
@@ -118,9 +126,9 @@
                   d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
         </svg>
         {{ __('front.filter_toggle') }}
-        @if($priceMin !== null || $priceMax !== null)
+        @if($priceMin !== null || $priceMax !== null || $groupSlug)
             <span class="bg-primary-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
-                {{ ($priceMin !== null ? 1 : 0) + ($priceMax !== null ? 1 : 0) }}
+                {{ ($priceMin !== null ? 1 : 0) + ($priceMax !== null ? 1 : 0) + ($groupSlug ? 1 : 0) }}
             </span>
         @endif
     </button>
@@ -162,6 +170,9 @@
                     @elseif(! $isAllProducts)
                         <input type="hidden" name="category" value="{{ $slug }}">
                     @endif
+                    @if($groupSlug)
+                        <input type="hidden" name="group" value="{{ $groupSlug }}">
+                    @endif
                     <input type="hidden" name="sort" value="{{ $sort }}">
                     <input type="hidden" name="view" value="{{ $view }}">
 
@@ -181,9 +192,12 @@
                                         $rootCat->id === $category->id
                                         || $rootCat->children->contains('id', $category->id)
                                     );
+                                    $rootUrl = !empty($rootSlug)
+                                        ? route('shop.category', array_filter(['category' => $rootSlug, 'group' => $groupSlug]))
+                                        : '#';
                                 @endphp
                                 <li>
-                                    <a href="{{ !empty($rootSlug) ? route('shop.category', ['category' => $rootSlug]) : '#' }}"
+                                    <a href="{{ $rootUrl }}"
                                        class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl
                                               text-sm transition-colors
                                               {{ $isRootActive ? 'bg-primary-50 text-primary-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
@@ -206,9 +220,12 @@
                                                         ?? $child->getTranslation('en')?->name;
                                                     $childSlug = $child->getTranslation($locale)?->slug
                                                         ?? $child->getTranslation('en')?->slug;
+                                                    $childUrl = !empty($childSlug)
+                                                        ? route('shop.category', array_filter(['category' => $childSlug, 'group' => $groupSlug]))
+                                                        : '#';
                                                 @endphp
                                                 <li>
-                                                    <a href="{{ !empty($childSlug) ? route('shop.category', ['category' => $childSlug]) : '#' }}"
+                                                    <a href="{{ $childUrl }}"
                                                        class="block px-2 py-1 rounded-lg text-xs transition-colors
                                                               {{ ($category && $child->id === $category->id)
                                                                   ? 'text-primary-700 font-semibold'
@@ -223,6 +240,41 @@
                             @endforeach
                         </ul>
                     </div>
+
+                    {{-- ── Product Groups ── --}}
+                    @if($sidebarGroups->isNotEmpty())
+                        <div class="bg-white rounded-2xl border border-gray-100 p-4 mt-4">
+                            <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
+                                {{ __('front.filter_groups') }}
+                            </h3>
+                            <ul class="flex flex-wrap gap-1.5">
+                                @foreach($sidebarGroups as $sidebarGroup)
+                                    @php
+                                        $isGroupActive = $groupSlug === $sidebarGroup->slug;
+                                        $groupUrl = $isGroupActive
+                                            ? request()->fullUrlWithoutQuery(['group', 'page'])
+                                            : request()->fullUrlWithQuery(['group' => $sidebarGroup->slug, 'page' => null]);
+                                    @endphp
+                                    <li>
+                                        <a href="{{ $groupUrl }}"
+                                           @if($isGroupActive) aria-current="true" @endif
+                                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs border transition-colors
+                                                  {{ $isGroupActive
+                                                      ? 'bg-primary-50 border-primary-200 text-primary-700 font-semibold'
+                                                      : 'bg-white border-gray-200 text-gray-600 hover:border-primary-200 hover:text-primary-700' }}">
+                                            <span>{{ $sidebarGroup->name }}</span>
+                                            @if($isGroupActive)
+                                                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                                          d="M6 18L18 6M6 6l12 12"/>
+                                                </svg>
+                                            @endif
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
                     {{-- ── Price Range ── --}}
                     <div class="bg-white rounded-2xl border border-gray-100 p-4">
@@ -262,7 +314,7 @@
                     </div>
 
                     {{-- Reset link --}}
-                    @if($priceMin !== null || $priceMax !== null || $sort !== 'newest')
+                    @if($priceMin !== null || $priceMax !== null || $sort !== 'newest' || $groupSlug)
                     <div class="text-center">
                         <a href="{{ $resetUrl }}"
                            class="text-xs text-gray-400 hover:text-red-500 transition-colors inline-flex items-center gap-1">
@@ -289,6 +341,17 @@
                 <h1 class="text-2xl font-bold text-gray-900">{{ $catName }}</h1>
                 @if($catMeta)
                     <p class="text-sm text-gray-500 mt-1">{{ $catMeta }}</p>
+                @endif
+                @if($group && $catName !== $groupName)
+                    <a href="{{ request()->fullUrlWithoutQuery(['group', 'page']) }}"
+                       class="inline-flex items-center gap-1 mt-2 px-2.5 py-1 rounded-full text-xs font-semibold
+                              bg-primary-50 text-primary-700 border border-primary-200 hover:bg-primary-100
+                              transition-colors">
+                        {{ $groupName }}
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </a>
                 @endif
             </div>
 

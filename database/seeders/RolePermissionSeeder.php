@@ -22,6 +22,8 @@ class RolePermissionSeeder extends Seeder
             'view_products', 'create_products', 'edit_products', 'delete_products',
             // Categories
             'view_categories', 'create_categories', 'edit_categories', 'delete_categories',
+            // Product groups
+            'view_product_groups', 'create_product_groups', 'edit_product_groups', 'delete_product_groups',
             // Orders
             'view_orders', 'update_order_status', 'cancel_orders',
             // Payments
@@ -37,7 +39,7 @@ class RolePermissionSeeder extends Seeder
             // Users
             'view_users', 'create_users', 'edit_users', 'delete_users',
             // Reviews
-            'view_reviews', 'approve_reviews', 'delete_reviews',
+            'view_reviews', 'create_reviews', 'approve_reviews', 'delete_reviews',
             // Shipping
             'view_shipping', 'manage_shipping',
             // Courier
@@ -71,7 +73,7 @@ class RolePermissionSeeder extends Seeder
         // Staff — read + operational tasks only
         $staff = Role::firstOrCreate(['name' => 'staff', 'guard_name' => $guard]);
         $staff->syncPermissions([
-            'view_products', 'view_categories',
+            'view_products', 'view_categories', 'view_product_groups',
             'view_orders', 'update_order_status',
             'view_payments', 'verify_payments', 'reject_payments',
             'view_users',

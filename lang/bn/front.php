@@ -41,6 +41,7 @@ return [
     'hand_picked'        => 'বিশেষভাবে নির্বাচিত',
     'featured_products'  => 'বিশেষ পণ্যসমূহ',
     'view_all'           => 'সব দেখুন →',
+    'load_more'           => 'আরও দেখুন',
     'just_landed'        => 'সদ্য এসেছে',
     'new_arrivals'       => 'নতুন পণ্য',
     'see_all'            => 'সব দেখুন →',
@@ -52,6 +53,7 @@ return [
     'happy_customers'    => 'সন্তুষ্ট গ্রাহক',
     'reviews_heading'    => 'গ্রাহকরা কী বলছেন',
     'verified_purchase'  => 'যাচাইকৃত কেনাকাটা',
+    'review_anonymous'  => 'অজানা',
     'no_categories'      => 'কোন বিভাগ পাওয়া যায়নি।',
     'no_featured'        => 'কোন বিশেষ পণ্য পাওয়া যায়নি।',
     'no_new_arrivals'    => 'কোন নতুন পণ্য পাওয়া যায়নি।',
@@ -105,6 +107,7 @@ return [
     // Shop / Category page
     'home'                => 'হোম',
     'filter_categories'   => 'বিভাগ',
+    'filter_groups'       => 'গ্রুপ',
     'filter_brands'       => 'ব্র্যান্ড',
     'filter_price'        => 'মূল্যসীমা',
     'price_min'           => 'সর্বনিম্ন',

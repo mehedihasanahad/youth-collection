@@ -5,10 +5,12 @@ namespace App\Providers;
 use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\ProductGroup;
 use App\Models\ProductImage;
 use App\Observers\BannerObserver;
 use App\Observers\BrandObserver;
 use App\Observers\CategoryObserver;
+use App\Observers\ProductGroupObserver;
 use App\Observers\ProductImageObserver;
 use App\Services\CourierManager;
 use Illuminate\Support\Facades\Gate;
@@ -37,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
         Banner::observe(BannerObserver::class);
         Brand::observe(BrandObserver::class);
         Category::observe(CategoryObserver::class);
+        ProductGroup::observe(ProductGroupObserver::class);
 
         // Share google login flag with all views (needed in child views like auth/login)
         if (Schema::hasTable('settings')) {

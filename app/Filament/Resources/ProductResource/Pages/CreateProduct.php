@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ProductResource\Pages;
 
+use App\Models\ProductGroup;
 use App\Filament\Resources\ProductResource;
 use Filament\Resources\Pages\CreateRecord;
 
@@ -25,5 +26,8 @@ class CreateProduct extends CreateRecord
 
         $this->record->translations()->updateOrCreate(['locale' => 'en'], $enData);
         $this->record->translations()->updateOrCreate(['locale' => 'bn'], $enData);
+
+        // Group membership may have changed via the "Product Groups" field.
+        ProductGroup::flushSidebarCache();
     }
 }
