@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\ReviewSource;
 use App\Filament\Concerns\HasResourcePermissions;
 use App\Filament\Resources\ReviewResource\Pages;
+use App\Models\Product;
 use App\Models\Review;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -20,7 +22,7 @@ class ReviewResource extends Resource
 
     protected static string $viewPermission   = 'view_reviews';
     protected static string $editPermission   = 'approve_reviews';
-    protected static string $createPermission = '';
+    protected static string $createPermission = 'create_reviews';
     protected static string $deletePermission = 'delete_reviews';
 
     protected static ?string $model = Review::class;
@@ -41,22 +43,99 @@ class ReviewResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\Section::make()->schema([
-                Forms\Components\TextInput::make('title')->maxLength(191)->nullable(),
-                Forms\Components\Textarea::make('body')->rows(4)->required()->columnSpanFull(),
+            Forms\Components\Section::make('Reviewer')
+                ->description('Use this to publish a review collected off-site (Facebook, WhatsApp, etc.) under the reviewer\'s name.')
+                ->schema([
+                    Forms\Components\Select::make('product_id')
+                        ->label('Product')
+                        ->required()
+                        ->searchable()
+                        ->preload(false)
+                        ->optionsLimit(50)
+                        ->searchPrompt('Type a product name or SKU')
+                        ->noSearchResultsMessage('No matching products.')
+                        ->disabled(fn (?Review $record): bool => $record?->user_id !== null)
+                        ->dehydrated(fn (?Review $record): bool => $record?->user_id === null)
+                        ->getSearchResultsUsing(fn (string $search): array => static::productLabels(
+                            Product::query()
+                                ->where(function ($query) use ($search): void {
+                                    $query->where('sku', 'like', "%{$search}%")
+                                        ->orWhereHas('translations', fn ($t) => $t->where('name', 'like', "%{$search}%"));
+                                })
+                                ->with(['translations' => fn ($q) => $q->where('locale', 'en')])
+                                ->limit(50)
+                                ->get()
+                        ))
+                        ->getOptionLabelUsing(fn ($value): ?string => static::productLabels(
+                            Product::query()
+                                ->whereKey($value)
+                                ->with(['translations' => fn ($q) => $q->where('locale', 'en')])
+                                ->get()
+                        )[$value] ?? null),
+
+                    Forms\Components\TextInput::make('author_name')
+                        ->label('Reviewer Name')
+                        ->required()
+                        ->maxLength(191)
+                        ->helperText('Shown on the product page exactly as typed.')
+                        ->visible(fn (?Review $record): bool => $record?->user_id === null),
+
+                    Forms\Components\Placeholder::make('customer_name')
+                        ->label('Customer')
+                        ->content(fn (?Review $record): string => $record?->user?->name ?? '-')
+                        ->visible(fn (?Review $record): bool => $record?->user_id !== null),
+
+                    Forms\Components\DateTimePicker::make('created_at')
+                        ->label('Review Date')
+                        ->seconds(false)
+                        ->default(now())
+                        ->maxDate(now())
+                        ->required()
+                        ->helperText('Back-date it to match when the review was originally posted.'),
+                ])->columns(2),
+
+            Forms\Components\Section::make('Review')->schema([
                 Forms\Components\Select::make('rating')
                     ->options([1 => '★', 2 => '★★', 3 => '★★★', 4 => '★★★★', 5 => '★★★★★'])
+                    ->default(5)
                     ->required(),
-                Forms\Components\Toggle::make('is_approved')->label('Approved')->inline(false),
+                Forms\Components\Toggle::make('is_approved')
+                    ->label('Approved')
+                    ->helperText('Approved reviews are visible on the storefront.')
+                    ->default(true)
+                    ->inline(false),
+                Forms\Components\TextInput::make('title')->maxLength(191)->nullable(),
+                Forms\Components\Textarea::make('body')->rows(4)->required()->columnSpanFull(),
             ])->columns(2),
         ]);
+    }
+
+    /**
+     * Build "Name - SKU" option labels for a product collection.
+     *
+     * @param  \Illuminate\Support\Collection<int, Product>  $products
+     * @return array<int, string>
+     */
+    protected static function productLabels(\Illuminate\Support\Collection $products): array
+    {
+        return $products
+            ->mapWithKeys(fn (Product $product): array => [
+                $product->id => ($product->getTranslation('en')?->name ?? 'Product #' . $product->id)
+                    . ' - ' . $product->sku,
+            ])
+            ->all();
     }
 
     public static function infolist(Infolist $infolist): Infolist
     {
         return $infolist->schema([
             Infolists\Components\Section::make()->schema([
-                Infolists\Components\TextEntry::make('user.name')->label('Customer'),
+                Infolists\Components\TextEntry::make('author_display_name')->label('Reviewer'),
+                Infolists\Components\TextEntry::make('source')
+                    ->label('Source')
+                    ->badge()
+                    ->formatStateUsing(fn (ReviewSource $state): string => $state->label())
+                    ->color(fn (ReviewSource $state): string => $state->color()),
                 Infolists\Components\TextEntry::make('product.translations')
                     ->label('Product')
                     ->getStateUsing(fn ($record) => $record->product?->getTranslation('en')?->name ?? '—'),
@@ -70,11 +149,30 @@ class ReviewResource extends Resource
         ]);
     }
 
+    /**
+     * The reviewer name falls back to the account name, so the relationship is
+     * eager-loaded to keep the list page at a constant query count.
+     */
+    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return parent::getEloquentQuery()->with('user');
+    }
+
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('user.name')->label('Customer')->searchable(),
+                Tables\Columns\TextColumn::make('author_display_name')
+                    ->label('Reviewer')
+                    ->searchable(query: fn ($query, string $search) => $query
+                        ->where('author_name', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn ($q) => $q->where('name', 'like', "%{$search}%"))),
+
+                Tables\Columns\TextColumn::make('source')
+                    ->label('Source')
+                    ->badge()
+                    ->formatStateUsing(fn (ReviewSource $state): string => $state->label())
+                    ->color(fn (ReviewSource $state): string => $state->color()),
 
                 Tables\Columns\TextColumn::make('product_name')
                     ->label('Product')
@@ -94,6 +192,9 @@ class ReviewResource extends Resource
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_approved')->label('Approved'),
+                Tables\Filters\SelectFilter::make('source')
+                    ->label('Source')
+                    ->options(ReviewSource::options()),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
@@ -136,7 +237,8 @@ class ReviewResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListReviews::route('/'),
+            'index'  => Pages\ListReviews::route('/'),
+            'create' => Pages\CreateReview::route('/create'),
             'view'  => Pages\ViewReview::route('/{record}'),
             'edit'  => Pages\EditReview::route('/{record}/edit'),
         ];

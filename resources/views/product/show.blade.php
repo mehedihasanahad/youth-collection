@@ -599,13 +599,13 @@
                             {{-- Avatar --}}
                             <div class="shrink-0 w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center
                                         text-primary-700 font-bold text-sm uppercase select-none">
-                                {{ strtoupper(substr($review->user?->name ?? 'A', 0, 1)) }}
+                                {{ mb_strtoupper(mb_substr($review->author_display_name, 0, 1)) }}
                             </div>
 
                             <div class="flex-1 min-w-0">
                                 <div class="flex flex-wrap items-center gap-2 mb-1">
                                     <span class="text-sm font-semibold text-gray-900">
-                                        {{ $review->user?->name ?? 'Anonymous' }}
+                                        {{ $review->author_display_name }}
                                     </span>
                                     @if($review->is_verified_purchase)
                                         <span class="inline-flex items-center gap-1 text-[11px] font-semibold
