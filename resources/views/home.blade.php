@@ -314,101 +314,39 @@
 <section class="py-10 bg-gray-50/60">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {{-- Mobile: title left + View All right --}}
-        <div class="flex items-center justify-between lg:hidden mb-6">
-            <h2 class="text-lg font-black text-gray-900 uppercase leading-none">Best Deals</h2>
-            <a href="{{ route('shop.category', ['sort' => 'discount']) }}"
-               class="text-primary-600 text-[11px] font-bold uppercase tracking-widest hover:text-primary-700 transition-colors">
-                View All
-            </a>
-        </div>
-
-        {{-- Desktop: centered heading --}}
-        <div class="hidden lg:block text-center mb-6">
-            <h2 class="text-lg font-bold text-gray-900 uppercase tracking-widest">Best Deals</h2>
+        {{-- Section heading --}}
+        <div class="text-center mb-6">
+            <h2 class="text-lg font-black lg:font-bold text-gray-900 uppercase tracking-widest">Best Deals</h2>
             <div class="w-10 h-0.5 bg-primary-600 mx-auto mt-3"></div>
         </div>
 
         @if($onSaleProducts->isNotEmpty())
-            <div class="swiper best-deals-swiper">
-                <div class="swiper-wrapper">
-                    @foreach($onSaleProducts as $product)
-                        @php
-                            $dLocale = app()->getLocale();
-                            $dT      = $product->getTranslation($dLocale) ?? $product->getTranslation('en');
-                            $dName   = $dT?->name ?? $product->sku;
-                            $dSlug   = $dT?->slug ?? ($product->getTranslation('en')?->slug ?? $product->sku);
-                            $dPct    = round((($product->price - $product->sale_price) / $product->price) * 100);
-                            $dIsWl   = auth()->check()
-                                ? auth()->user()->wishlist()->where('product_id', $product->id)->exists()
-                                : false;
-                        @endphp
-                        <div class="swiper-slide">
-                            <div class="best-deals-card group border border-gray-100 rounded-xl overflow-hidden">
-                                {{-- Image --}}
-                                <a href="{{ route('product.show', $dSlug) }}" class="block relative overflow-hidden" style="aspect-ratio:1/1;">
-                                    @if($product->primaryImage)
-                                        <img src="{{ asset('storage/' . $product->primaryImage->path) }}"
-                                             alt="{{ $dName }}"
-                                             class="absolute inset-0 w-full h-full object-cover object-center">
-                                    @else
-                                        <div class="absolute inset-0 flex items-center justify-center bg-gray-100">
-                                            <svg class="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                            </svg>
-                                        </div>
-                                    @endif
-                                    <span class="absolute top-2.5 left-2.5 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">-{{ $dPct }}%</span>
-                                </a>
-                                {{-- Info --}}
-                                <div class="p-3">
-                                    <a href="{{ route('product.show', $dSlug) }}" class="block">
-                                        <h4 class="text-[13px] font-semibold text-gray-800 leading-snug mb-1.5"
-                                            style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4rem;">
-                                            {{ $dName }}
-                                        </h4>
-                                    </a>
-                                    <div class="flex items-center justify-between gap-1">
-                                        <div>
-                                            <span class="text-sm font-bold text-gray-900">৳{{ number_format($product->sale_price, 0) }}</span>
-                                            <span class="text-xs text-gray-400 line-through ml-1">৳{{ number_format($product->price, 0) }}</span>
-                                        </div>
-                                        @auth
-                                            <button type="button"
-                                                    onclick="toggleWishlist(this, {{ $product->id }})"
-                                                    data-product-id="{{ $product->id }}"
-                                                    data-wishlisted="{{ $dIsWl ? 'true' : 'false' }}"
-                                                    data-store-url="{{ route('wishlist.store') }}"
-                                                    data-destroy-url="{{ route('wishlist.destroy', $product->id) }}"
-                                                    class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full border border-gray-200 hover:border-red-400 transition-colors {{ $dIsWl ? 'text-red-500 border-red-300' : 'text-gray-400' }}">
-                                                <svg class="w-3.5 h-3.5" fill="{{ $dIsWl ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                                                </svg>
-                                            </button>
-                                        @else
-                                            <a href="{{ route('login') }}"
-                                               class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-400 transition-colors">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                                                </svg>
-                                            </a>
-                                        @endauth
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-                <div class="swiper-button-prev best-deals-swiper-prev"></div>
-                <div class="swiper-button-next best-deals-swiper-next"></div>
+            <div id="best-deals-grid"
+                 class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                @foreach($onSaleProducts as $product)
+                    @include('partials.deal-card', ['product' => $product])
+                @endforeach
             </div>
 
-            <div class="hidden lg:block text-center mt-8">
-                <a href="{{ route('shop.category', ['sort' => 'discount']) }}"
-                   class="inline-block border border-gray-900 text-gray-900 text-[11px] font-bold uppercase tracking-widest px-5 py-2.5 hover:bg-gray-900 hover:text-white transition-colors duration-200">
-                    View All
-                </a>
-            </div>
+            @if($dealsHasMore)
+                <div class="text-center mt-8">
+                    <a id="best-deals-load-more"
+                       href="{{ route('shop.category', ['sort' => 'discount']) }}"
+                       data-url="{{ route('deals.load-more') }}"
+                       data-seed="{{ $dealsSeed }}"
+                       data-next-page="2"
+                       class="inline-flex items-center gap-2 border border-gray-900 text-gray-900 text-[11px] font-bold
+                              uppercase tracking-widest px-6 py-2.5 hover:bg-gray-900 hover:text-white
+                              transition-colors duration-200">
+                        <span class="load-more-label">{{ __('front.load_more') }}</span>
+                        <svg class="load-more-spinner hidden w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                            <path class="opacity-75" fill="currentColor"
+                                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                    </a>
+                </div>
+            @endif
         @else
             <p class="text-center text-gray-400 py-12">No deals available right now.</p>
         @endif
@@ -457,16 +395,16 @@
                             {{-- Review text --}}
                             <p class="text-gray-600 text-[12px] leading-relaxed flex-1"
                                style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">
-                                {{ $review->comment }}
+                                {{ $review->body }}
                             </p>
 
                             {{-- User + Product --}}
                             <div class="flex items-center gap-2.5 mt-auto pt-3 border-t border-gray-50">
                                 <div class="w-7 h-7 rounded-full bg-primary-100 text-primary-600 flex items-center justify-center text-[10px] font-bold uppercase shrink-0">
-                                    {{ mb_substr($review->user->name, 0, 1) }}
+                                    {{ mb_substr($review->author_display_name, 0, 1) }}
                                 </div>
                                 <div class="min-w-0">
-                                    <p class="text-[11px] font-semibold text-gray-800 leading-none truncate">{{ $review->user->name }}</p>
+                                    <p class="text-[11px] font-semibold text-gray-800 leading-none truncate">{{ $review->author_display_name }}</p>
                                     @if($rPt?->name)
                                         <p class="text-[10px] text-gray-400 leading-none mt-0.5 truncate">{{ $rPt->name }}</p>
                                     @endif
@@ -485,3 +423,58 @@
 
 @endsection
 
+@if($dealsHasMore)
+@push('scripts')
+<script>
+(function () {
+    var button = document.getElementById('best-deals-load-more');
+    var grid   = document.getElementById('best-deals-grid');
+
+    if (!button || !grid) return;
+
+    var loading = false;
+
+    button.addEventListener('click', function (event) {
+        // Without JS the button stays a plain link to the discounted listing.
+        event.preventDefault();
+
+        if (loading) return;
+        loading = true;
+
+        var label   = button.querySelector('.load-more-label');
+        var spinner = button.querySelector('.load-more-spinner');
+
+        if (spinner) spinner.classList.remove('hidden');
+        button.setAttribute('aria-busy', 'true');
+
+        var url = button.dataset.url
+            + '?page=' + encodeURIComponent(button.dataset.nextPage)
+            + '&seed=' + encodeURIComponent(button.dataset.seed);
+
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+            .then(function (response) {
+                if (!response.ok) throw new Error('Request failed');
+                return response.json();
+            })
+            .then(function (data) {
+                grid.insertAdjacentHTML('beforeend', data.html);
+                button.dataset.nextPage = data.next_page;
+
+                if (!data.has_more) {
+                    button.remove();
+                    return;
+                }
+
+                if (spinner) spinner.classList.add('hidden');
+                button.removeAttribute('aria-busy');
+                loading = false;
+            })
+            .catch(function () {
+                // Fall back to the full deals listing if anything goes wrong.
+                window.location.href = button.getAttribute('href');
+            });
+    });
+})();
+</script>
+@endpush
+@endif

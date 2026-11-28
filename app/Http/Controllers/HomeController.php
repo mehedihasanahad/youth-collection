@@ -7,11 +7,12 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\Setting;
+use App\Services\BestDealsService;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function index(): View
+    public function index(BestDealsService $deals): View
     {
         $settings = Setting::group('general');
 
@@ -37,13 +38,11 @@ class HomeController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        $onSaleProducts = Product::active()
-            ->inStock()
-            ->whereNotNull('sale_price')
-            ->with(['primaryImage', 'translations'])
-            ->orderByRaw('((price - sale_price) / price) DESC')
-            ->take(12)
-            ->get();
+        // Best Deals: a stable shuffle of the deepest-discounted products, paged
+        // by the Load More button (the seed keeps later pages consistent).
+        $dealsSeed      = $deals->newSeed();
+        $onSaleProducts = $deals->page($dealsSeed);
+        $dealsHasMore   = $deals->hasMore();
 
         $testimonials = Review::approved()
             ->with(['user', 'product.translations'])
@@ -70,6 +69,8 @@ class HomeController extends Controller
             'featuredProducts',
             'newArrivals',
             'onSaleProducts',
+            'dealsSeed',
+            'dealsHasMore',
             'testimonials',
             'promoBanner',
         ));
