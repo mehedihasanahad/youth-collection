@@ -319,38 +319,9 @@
 }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 
-/* Best Deals Swiper */
-.best-deals-swiper {
-    padding-bottom: 8px !important;
-}
-
-.best-deals-swiper .best-deals-card {
+/* Best Deals grid card */
+.best-deals-card {
     width: 100%;
-}
-
-.best-deals-swiper-prev,
-.best-deals-swiper-next {
-    color: #ffffff;
-    background: #CB7888;
-    width: 36px;
-    height: 36px;
-    border-radius: 3px;
-    border: none;
-    box-shadow: 0 4px 18px rgba(203,120,136,0.45), 0 1px 4px rgba(0,0,0,0.10);
-    top: 50%;
-    margin-top: 0;
-    transform: translateY(-50%);
-}
-
-.best-deals-swiper-prev:hover,
-.best-deals-swiper-next:hover {
-    background: #bb4e64;
-}
-
-.best-deals-swiper-prev::after,
-.best-deals-swiper-next::after {
-    font-size: 6px;
-    font-weight: 900;
 }
 
 

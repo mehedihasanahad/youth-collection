@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\ProductResource\Pages;
 
 use App\Filament\Resources\ProductResource;
+use App\Models\ProductGroup;
 use App\Models\ProductVariant;
 use App\Models\ProductVariantOption;
 use Filament\Actions;
@@ -140,5 +141,8 @@ class EditProduct extends EditRecord
 
         $this->record->translations()->updateOrCreate(['locale' => 'en'], $enData);
         $this->record->translations()->updateOrCreate(['locale' => 'bn'], $enData);
+
+        // Group membership may have changed via the "Product Groups" field.
+        ProductGroup::flushSidebarCache();
     }
 }

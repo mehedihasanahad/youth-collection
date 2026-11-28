@@ -41,6 +41,7 @@ return [
     'hand_picked'        => 'Hand-picked',
     'featured_products'  => 'Featured Products',
     'view_all'           => 'View All →',
+    'load_more'           => 'Load More',
     'just_landed'        => 'Just Landed',
     'new_arrivals'       => 'New Arrivals',
     'see_all'            => 'See All →',
@@ -52,6 +53,7 @@ return [
     'happy_customers'    => 'Happy Customers',
     'reviews_heading'    => 'What People Are Saying',
     'verified_purchase'  => 'Verified Purchase',
+    'review_anonymous'  => 'Anonymous',
     'no_categories'      => 'No categories found.',
     'no_featured'        => 'No featured products available.',
     'no_new_arrivals'    => 'No new arrivals found.',
@@ -105,6 +107,7 @@ return [
     // Shop / Category page
     'home'                => 'Home',
     'filter_categories'   => 'Categories',
+    'filter_groups'       => 'Groups',
     'filter_brands'       => 'Brands',
     'filter_price'        => 'Price Range',
     'price_min'           => 'Min',

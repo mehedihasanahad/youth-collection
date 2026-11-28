@@ -3,22 +3,6 @@ import Swiper from 'swiper/bundle';
 
 window.Swiper = Swiper;
 
-new Swiper('.best-deals-swiper', {
-    slidesPerView: 1.5,
-    spaceBetween: 14,
-    navigation: {
-        nextEl: '.best-deals-swiper-next',
-        prevEl: '.best-deals-swiper-prev',
-    },
-    breakpoints: {
-        480:  { slidesPerView: 2.2, spaceBetween: 14 },
-        640:  { slidesPerView: 3,   spaceBetween: 16 },
-        1024: { slidesPerView: 4,   spaceBetween: 16 },
-        1280: { slidesPerView: 5,   spaceBetween: 18 },
-    },
-});
-
-
 new Swiper('.reviews-swiper', {
     slidesPerView: 1.2,
     spaceBetween: 14,

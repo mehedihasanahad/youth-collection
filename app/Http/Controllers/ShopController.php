@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\CategoryTranslation;
 use App\Models\Product;
+use App\Models\ProductGroup;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class ShopController extends Controller
@@ -40,6 +42,20 @@ class ShopController extends Controller
             }
         }
 
+        // ── Resolve group from optional ?group= query param ───────────────────
+        $group     = null;
+        $groupSlug = $request->query('group') ?: null;
+
+        if ($groupSlug !== null) {
+            $group = ProductGroup::active()
+                ->where('slug', $groupSlug)
+                ->first();
+
+            if (! $group) {
+                $groupSlug = null;
+            }
+        }
+
         // ── Filter inputs ──────────────────────────────────────────────────────
         $allowedSorts = ['newest', 'price_asc', 'price_desc', 'discount'];
         $sort = $request->query('sort', 'newest');
@@ -64,6 +80,12 @@ class ShopController extends Controller
         if ($category !== null) {
             $categoryIds = $category->children->pluck('id')->push($category->id)->toArray();
             $query->whereIn('category_id', $categoryIds);
+        }
+
+        if ($group !== null) {
+            // EXISTS against the (product_group_id, product_id) unique index —
+            // no join, no duplicate rows, no effect on the paginator count.
+            $query->whereHas('groups', fn ($gq) => $gq->whereKey($group->id));
         }
 
         if ($priceMin !== null) {
@@ -94,9 +116,23 @@ class ShopController extends Controller
             ->orderBy('sort_order')
             ->get();
 
+        // Group list is identical for every visitor — cache it (short TTL, and
+        // flushed by ProductGroupObserver / admin saves).
+        $sidebarGroups = Cache::remember(
+            ProductGroup::SIDEBAR_CACHE_KEY,
+            ProductGroup::SIDEBAR_CACHE_TTL,
+            fn () => ProductGroup::active()
+                ->ordered()
+                ->whereHas('products', fn ($pq) => $pq->where('products.is_active', true))
+                ->get(['id', 'name', 'slug'])
+        );
+
         return view('shop.category', compact(
             'category',
             'slug',
+            'group',
+            'groupSlug',
+            'sidebarGroups',
             'products',
             'sidebarCategories',
             'sort',

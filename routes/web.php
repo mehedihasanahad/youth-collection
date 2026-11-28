@@ -6,6 +6,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\BestDealsController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
@@ -20,6 +21,11 @@ use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Home page "Best Deals" — Load More button
+Route::get('/deals/load-more', BestDealsController::class)
+    ->middleware('throttle:60,1')
+    ->name('deals.load-more');
 
 // Static pages
 Route::get('/about',   [PageController::class, 'about'])->name('page.about');

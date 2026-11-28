@@ -6,13 +6,16 @@ use App\Filament\Concerns\HasResourcePermissions;
 use App\Filament\Resources\ProductResource\Pages;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductGroup;
 use App\Models\ProductTranslation;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
 use Filament\Forms\Set;
 use Illuminate\Support\Str;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Filament\Tables;
 use Filament\Tables\Table;
 
@@ -46,6 +49,15 @@ class ProductResource extends Resource
                         ->get()->mapWithKeys(fn ($c) => [$c->id => $c->getTranslation('en')?->name ?? 'Category #' . $c->id]))
                     ->searchable()
                     ->required(),
+
+                Forms\Components\Select::make('groups')
+                    ->label('Product Groups')
+                    ->relationship('groups', 'name')
+                    ->multiple()
+                    ->preload()
+                    ->searchable()
+                    ->helperText('Optional. Groups let shoppers browse curated collections from the product list page.')
+                    ->columnSpanFull(),
             ])->columns(2),
 
             Forms\Components\Section::make('Name & Description')->schema([
@@ -393,6 +405,11 @@ class ProductResource extends Resource
                     ->label('Category')
                     ->options(fn () => Category::active()->with('translations')
                         ->get()->mapWithKeys(fn ($c) => [$c->id => $c->getTranslation('en')?->name ?? '#' . $c->id])),
+                Tables\Filters\SelectFilter::make('groups')
+                    ->label('Group')
+                    ->relationship('groups', 'name')
+                    ->multiple()
+                    ->preload(),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
@@ -400,6 +417,62 @@ class ProductResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\BulkAction::make('add_to_group')
+                        ->label('Add to Group')
+                        ->icon('heroicon-o-rectangle-stack')
+                        ->color('success')
+                        ->form([
+                            Forms\Components\Select::make('product_group_id')
+                                ->label('Group')
+                                ->options(fn () => ProductGroup::ordered()->pluck('name', 'id'))
+                                ->searchable()
+                                ->required(),
+                        ])
+                        ->action(function (EloquentCollection $records, array $data): void {
+                            $group = ProductGroup::find($data['product_group_id']);
+
+                            if (! $group) {
+                                return;
+                            }
+
+                            $group->products()->syncWithoutDetaching($records->pluck('id')->all());
+                            ProductGroup::flushSidebarCache();
+
+                            Notification::make()
+                                ->title($records->count() . ' product(s) added to ' . $group->name)
+                                ->success()
+                                ->send();
+                        })
+                        ->deselectRecordsAfterCompletion(),
+
+                    Tables\Actions\BulkAction::make('remove_from_group')
+                        ->label('Remove from Group')
+                        ->icon('heroicon-o-minus-circle')
+                        ->color('warning')
+                        ->form([
+                            Forms\Components\Select::make('product_group_id')
+                                ->label('Group')
+                                ->options(fn () => ProductGroup::ordered()->pluck('name', 'id'))
+                                ->searchable()
+                                ->required(),
+                        ])
+                        ->action(function (EloquentCollection $records, array $data): void {
+                            $group = ProductGroup::find($data['product_group_id']);
+
+                            if (! $group) {
+                                return;
+                            }
+
+                            $group->products()->detach($records->pluck('id')->all());
+                            ProductGroup::flushSidebarCache();
+
+                            Notification::make()
+                                ->title($records->count() . ' product(s) removed from ' . $group->name)
+                                ->success()
+                                ->send();
+                        })
+                        ->deselectRecordsAfterCompletion(),
+
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ])
