@@ -328,8 +328,8 @@
                 @endforeach
             </div>
 
-            @if($dealsHasMore)
-                <div class="text-center mt-8">
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-8">
+                @if($dealsHasMore)
                     <a id="best-deals-load-more"
                        href="{{ route('shop.category', ['sort' => 'discount']) }}"
                        data-url="{{ route('deals.load-more') }}"
@@ -345,8 +345,14 @@
                                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                         </svg>
                     </a>
-                </div>
-            @endif
+                @endif
+
+                <a href="{{ route('shop.category', ['sort' => 'discount']) }}"
+                   class="inline-flex items-center gap-1 text-primary-600 text-[11px] font-bold uppercase
+                          tracking-widest px-2 py-2.5 hover:text-primary-700 transition-colors">
+                    {{ __('front.view_all') }}
+                </a>
+            </div>
         @else
             <p class="text-center text-gray-400 py-12">No deals available right now.</p>
         @endif

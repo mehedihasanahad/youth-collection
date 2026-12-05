@@ -70,6 +70,7 @@ class BestDealsLoadMoreTest extends TestCase
         $response->assertViewHas('dealsHasMore', true);
         $response->assertSee('id="best-deals-load-more"', escape: false);
         $response->assertSee(route('deals.load-more'), escape: false);
+        $response->assertSee(route('shop.category', ['sort' => 'discount']), escape: false);
     }
 
     public function test_the_load_more_button_is_absent_when_everything_already_fits(): void
@@ -82,6 +83,10 @@ class BestDealsLoadMoreTest extends TestCase
         $response->assertViewHas('onSaleProducts', fn ($products) => $products->count() === 8);
         $response->assertViewHas('dealsHasMore', false);
         $response->assertDontSee('id="best-deals-load-more"', escape: false);
+
+        // "View All" stays, even with nothing left to load.
+        $response->assertSee(route('shop.category', ['sort' => 'discount']), escape: false);
+        $response->assertSee(__('front.view_all'), escape: false);
     }
 
     public function test_load_more_returns_the_next_ten_cards(): void
